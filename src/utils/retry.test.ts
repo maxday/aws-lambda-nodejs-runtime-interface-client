@@ -46,5 +46,33 @@ describe("retry utilities", () => {
         DEFAULT_RETRY_OPTIONS.initialDelayMs * 2,
       );
     });
+
+    it("should round fractional attempts down and treat negative attempts as 0", () => {
+      // GIVEN
+      const options: RetryOptions = {
+        initialDelayMs: 100,
+        maxDelayMs: 10000,
+        maxRetries: 5,
+      };
+
+      // WHEN & THEN
+      expect(calculateBackoffDelay(-1, options)).toBe(100);
+      expect(calculateBackoffDelay(-0.5, options)).toBe(100);
+      expect(calculateBackoffDelay(2.7, options)).toBe(400);
+    });
+
+    it("should never return NaN for non-finite attempts", () => {
+      // GIVEN
+      const options: RetryOptions = {
+        initialDelayMs: 100,
+        maxDelayMs: 10000,
+        maxRetries: 5,
+      };
+
+      // WHEN & THEN
+      expect(calculateBackoffDelay(NaN, options)).toBe(100);
+      expect(calculateBackoffDelay(-Infinity, options)).toBe(100);
+      expect(calculateBackoffDelay(Infinity, options)).toBe(10000);
+    });
   });
 });
