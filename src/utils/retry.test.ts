@@ -74,5 +74,17 @@ describe("retry utilities", () => {
       expect(calculateBackoffDelay(-Infinity, options)).toBe(100);
       expect(calculateBackoffDelay(Infinity, options)).toBe(10000);
     });
+
+    it("should return the max delay for an infinite attempt even with a zero initial delay", () => {
+      // GIVEN
+      const options: RetryOptions = {
+        initialDelayMs: 0,
+        maxDelayMs: 5000,
+        maxRetries: 5,
+      };
+
+      // WHEN & THEN
+      expect(calculateBackoffDelay(Infinity, options)).toBe(5000);
+    });
   });
 });

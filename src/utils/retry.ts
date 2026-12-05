@@ -36,11 +36,10 @@ export function calculateBackoffDelay(
   attempt: number,
   options: RetryOptions = DEFAULT_RETRY_OPTIONS,
 ): number {
+  if (attempt === Infinity) return options.maxDelayMs; // avoids 0 * Infinity = NaN
   const normalized = Number.isFinite(attempt)
     ? Math.max(0, Math.floor(attempt))
-    : attempt > 0
-      ? Infinity
-      : 0;
+    : 0;
   const delay = Math.min(
     options.initialDelayMs * Math.pow(2, normalized),
     options.maxDelayMs,
