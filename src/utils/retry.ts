@@ -24,12 +24,26 @@ export const DEFAULT_RETRY_OPTIONS: RetryOptions = {
   maxRetries: 19, // Total 20 attempts, pushes the last retry to just over 15 minute mark
 };
 
+/**
+ * Delay before retry number `attempt` (0-based).
+ *
+ * `attempt` is normalized first: fractions are rounded down, negative values
+ * and NaN count as attempt 0, and +Infinity gives the maximum delay. Without
+ * this, an uninitialized counter (NaN) yields a NaN delay, which `setTimeout`
+ * treats as 0 and turns into an immediate retry. The result is always a finite
+ * number between 0 and `options.maxDelayMs`.
+ */
 export function calculateBackoffDelay(
   attempt: number,
   options: RetryOptions = DEFAULT_RETRY_OPTIONS,
 ): number {
+  // +Infinity would compute 0 * Infinity = NaN when initialDelayMs is 0.
+  if (attempt === Infinity) return options.maxDelayMs;
+  const normalized = Number.isFinite(attempt)
+    ? Math.max(0, Math.floor(attempt))
+    : 0;
   const delay = Math.min(
-    options.initialDelayMs * Math.pow(2, attempt),
+    options.initialDelayMs * Math.pow(2, normalized),
     options.maxDelayMs,
   );
   return delay;
